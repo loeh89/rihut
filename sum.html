@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>סיכום דרישות ריהוט</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#14211e;--mute:#5b6b67;--line:#cfd8d5;--card:#f5f8f6;--g:#00463c;--lime:#e6f5c8;--coral:#e0533c}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.5 Heebo,system-ui,Arial,sans-serif;background:#fff}
+header{background:var(--g);color:#fff;padding:24px 16px}
+.wrap{max-width:1400px;margin:0 auto;padding-inline:16px}
+header .wrap{padding:0}
+h1{font-size:clamp(26px,4vw,38px);margin:0 0 6px;font-weight:800;line-height:1.1}
+header p{margin:0;color:var(--lime)}
+main{padding:20px 0 60px}
+h2{font-size:21px;margin:26px 0 10px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+button{font:700 16px Heebo,sans-serif;border-radius:10px;min-height:44px;padding:0 18px;cursor:pointer;border:1.5px solid var(--g);background:var(--g);color:#fff}
+button.sec{background:#fff;color:var(--g)}
+.muted{color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:top}
+th{background:var(--lime);position:sticky;top:0}
+td:first-child,th:first-child{text-align:right;min-width:260px;background:#fff;position:sticky;right:0}
+th:first-child{background:var(--lime)}
+td.note{text-align:right;min-width:240px;color:var(--mute)}
+td.tot{font-weight:700}
+td.zero{color:#b9c4c1}
+.err{background:#fdeae6;border:1.5px solid var(--coral);border-radius:10px;padding:12px 14px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>סיכום דרישות ריהוט</h1><p>מתעדכן אוטומטית ממה שהתחנות ממלאות באתר.</p></div></header>
+<main><div class="wrap">
+  <div class="bar">
+    <button id="dl" disabled>הורדה כקובץ אקסל</button>
+    <button id="rf" class="sec">רענון</button>
+    <span id="st" class="muted">טוען…</span>
+  </div>
+  <div id="err" class="err hidden"></div>
+  <h2>משאבים</h2>
+  <div class="scroll"><table id="res"></table></div>
+  <h2>מצב התחנות</h2>
+  <div class="scroll"><table id="sum"></table></div>
+</div></main>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script>
+const API='https://script.google.com/macros/s/AKfycbwJaWRn3rYkLSJVPKYwATLrOpwmiclcK6KxFbHHgr_06IGk1QQ6N5TcOlQAXh3zOXqYGw/exec';
+const K=new URLSearchParams(location.search).get('k')||'';
+const $=id=>document.getElementById(id);
+let DATA=null;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function table(el,rows,isRes){
+  if(!rows.length){el.innerHTML='';return;}
+  const n=rows[0].length;
+  el.innerHTML='<thead><tr>'+rows[0].map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+
+    rows.slice(1).map(r=>'<tr>'+r.map((c,i)=>{
+      let cl='';
+      if(isRes){if(i===n-1)cl='note';else if(i===n-2)cl='tot';if(i>0&&i<n-1&&(c==='0'||c===''))cl+=' zero';}
+      return '<td class="'+cl+'">'+esc(c)+'</td>';}).join('')+'</tr>').join('')+'</tbody>';
+}
+async function load(){
+  $('st').textContent='טוען…';$('err').classList.add('hidden');
+  try{
+    const r=await fetch(API+'?api=sum&k='+encodeURIComponent(K),{credentials:'omit',cache:'no-store'});
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.error==='bad-link'?'הקישור לא תקין.':j.error);
+    DATA=j;table($('res'),j.res,true);table($('sum'),j.sum,false);
+    $('dl').disabled=false;
+    $('st').textContent='עודכן: '+new Date(j.t).toLocaleString('he-IL',{dateStyle:'short',timeStyle:'short'});
+  }catch(e){
+    $('st').textContent='';$('err').textContent='לא הצלחנו לטעון את הנתונים. '+(e.message||'')+' נסו לרענן.';$('err').classList.remove('hidden');
+  }
+}
+function num(rows){return rows.map((r,ri)=>r.map(c=>ri>0&&/^-?\d+(\.\d+)?$/.test(c)?Number(c):c));}
+$('dl').onclick=()=>{
+  if(!DATA||!window.XLSX)return;
+  const wb=XLSX.utils.book_new();
+  const add=(rows,name,widths)=>{const ws=XLSX.utils.aoa_to_sheet(num(rows));ws['!cols']=widths;XLSX.utils.book_append_sheet(wb,ws,name);};
+  const n=DATA.res[0]?DATA.res[0].length:0;
+  add(DATA.res,'משאבים',[{wch:55},...Array(Math.max(n-2,0)).fill({wch:10}),{wch:60}]);
+  add(DATA.sum,'מצב התחנות',[{wch:14},{wch:12},{wch:14},{wch:18},{wch:14},{wch:12}]);
+  wb.Workbook={Views:[{RTL:true}]};
+  const d=new Date();
+  XLSX.writeFile(wb,'דרישות ריהוט '+d.getDate()+'-'+(d.getMonth()+1)+'.xlsx');
+};
+$('rf').onclick=load;
+if(!K){$('err').textContent='הקישור לא תקין.';$('err').classList.remove('hidden');$('st').textContent='';}else load();
+</script>
+</body>
+</html>

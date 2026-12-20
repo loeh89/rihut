@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<title>דרישות ריהוט לתחנות</title>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#14211e;--mute:#5b6b67;--line:#dfe6e3;--card:#f5f8f6;
+--g:#00463c;--lime:#e6f5c8;--coral:#e0533c;--coralbg:#fdeae6;--ok:#0b7a5c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,system-ui,Arial,sans-serif;overflow-x:clip}
+header{background:var(--g);color:#fff;padding:28px 16px 30px}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:16px}
+header .wrap{padding:0}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 10px;font-weight:800}
+header p{margin:0;max-width:62ch;color:var(--lime);font-size:17px}
+main{padding:24px 0 80px}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+.lead{color:var(--mute);margin:0 0 18px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+input,select,textarea{font:16px Heebo,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+textarea{min-height:70px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #8fd16a;outline-offset:2px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.items{display:grid;gap:12px}
+.item{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg)}
+.item.on{border-color:var(--g)}
+.item.miss{border-color:var(--coral)}
+.ih{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ih .nm{font-weight:700;font-size:17px;flex:1 1 180px}
+.ih .std{font-size:13px;color:var(--mute);display:block;font-weight:400}
+.ihelp{display:block;font-size:14px;color:var(--mute);font-weight:400;margin-top:2px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 20px Heebo;cursor:pointer}
+.qty input{width:70px;text-align:center}
+.det{margin-top:12px;display:grid;gap:12px}
+.line{margin-top:12px}
+.line.multi{border-top:1px dashed var(--line);padding-top:12px}
+.line .ln{font-size:14px;color:var(--mute);font-weight:500;flex:1 1 auto}
+.tot{font-weight:700;font-size:14px}
+.rm{background:none;border:0;color:var(--coral);font:500 14px Heebo;min-height:44px;cursor:pointer;padding:0 6px}
+.addline{margin-top:14px;width:100%;background:none;border:1.5px dashed var(--g);color:var(--g);border-radius:10px;min-height:44px;font:500 15px Heebo;cursor:pointer}
+.dims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:15px;margin:0;min-height:36px}
+.chk input{width:20px;height:20px;min-height:0}
+.kits{display:flex;flex-wrap:wrap;gap:6px 16px}
+.q{font-size:14px;color:var(--mute);margin:0}
+.miss-tag{display:inline-block;background:var(--coralbg);color:var(--coral);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:500}
+.ok-tag{display:inline-block;color:var(--ok);font-size:13px;font-weight:500}
+.btn{border:0;border-radius:12px;padding:12px 22px;min-height:48px;font:700 16px Heebo,sans-serif;cursor:pointer}
+.pri{background:var(--g);color:#fff}
+.sec{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.bar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;margin-top:20px;z-index:5}
+.bar .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bar .st{flex:1 1 200px;font-size:14px;color:var(--mute)}
+.meter{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--ok);width:0}
+.banner{border-radius:12px;padding:14px 16px;margin-bottom:18px;font-weight:500}
+.banner.done{background:var(--lime);color:var(--g)}
+.banner.err{background:var(--coralbg);color:var(--coral)}
+.help{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin-bottom:14px}
+.help summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.cmp{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));margin:6px 0 10px}
+.cmp>div{background:var(--bg);border-radius:10px;padding:12px}.cmp p{margin:4px 0 0;font-size:15px}
+.saved{color:var(--ok);font-weight:500}.saveerr{color:var(--coral);font-weight:500}
+.hidden{display:none!important}
+.item .ih .nm{font-size:16px}
+.det.two{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.num{display:inline-block;min-width:26px;height:26px;border-radius:999px;background:var(--card);color:var(--mute);font:700 13px/26px Heebo;text-align:center;margin-inline-end:8px}
+.item.on .num{background:var(--g);color:#fff}
+.ih>.ln{flex:1 1 auto;font-size:15px;font-weight:500;padding-inline-start:34px}
+</style>
+
+<body>
+<header><div class="wrap">
+<h1 id="h1">דרישות ריהוט לתחנות</h1>
+<p>רשמו כמה צריך מכל פריט. אם יש דרישה מיוחדת, כתבו הערה ליד הפריט. כל מה שממלאים נשמר אוטומטית, ואפשר לחזור לקישור הזה ולהמשיך בכל זמן.</p>
+</div></header>
+
+<main class="wrap">
+<div id="bad" class="banner err hidden">הקישור לא תקין. בקשו ממרכזת הפרויקט את הקישור של התחנה שלכם.</div>
+<section id="v-form">
+<div id="msg"></div>
+<div class="box">
+<h2>פרטי התחנה</h2>
+<div class="grid" style="margin-top:12px">
+<div><label for="contact">איש/אשת קשר *</label><input id="contact" autocomplete="name"></div>
+<div><label for="phone">טלפון *</label><input id="phone" type="tel" autocomplete="tel" inputmode="tel"></div>
+</div>
+</div>
+
+<h2>פריטים</h2>
+<p class="lead">כל הפריטים במידות קבועות (בס"מ). פריט שלא צריך משאירים על 0. כשמגדילים את הכמות, נפתח שדה להערה.</p>
+<div class="items" id="items"></div>
+
+<div class="box" style="margin-top:18px">
+<div class="ih"><span class="nm">צריך פריט שלא ברשימה?</span><button class="btn sec" id="addCustom">הוספת פריט</button></div>
+<div class="items" id="customs" style="margin-top:12px"></div>
+</div>
+
+<div class="box"><label for="notes">הערות כלליות לתחנה (למשל: מגבלות מקום, מועד נדרש, פירוק ריהוט ישן)</label><textarea id="notes"></textarea></div>
+</section>
+</main>
+
+<div class="bar" id="bar"><div class="wrap">
+<div class="st"><span id="status">טוען…</span><div class="meter"><i id="meter"></i></div></div>
+<button class="btn sec" id="save">שמירה עכשיו</button>
+<button class="btn pri" id="submit">שליחת הדרישה</button>
+</div></div>
+
+<script>
+{
+const API='https://script.google.com/macros/s/AKfycbwJaWRn3rYkLSJVPKYwATLrOpwmiclcK6KxFbHHgr_06IGk1QQ6N5TcOlQAXh3zOXqYGw/exec';
+const SKEY=new URLSearchParams(location.search).get('s')||'';
+let FIX=null;
+// חייב להתאים ל־ITEMS ב־Code.gs. בשולחנות (lr) ממלאים כמה עם פינה לימין וכמה לשמאל.
+const SIDES=[' – פינה לימין',' – פינה לשמאל'];
+const CAT=[
+ ...['140/140','150/150','160/160','180/180'].map(d=>({n:`שולחן ${d} ס"מ + ארונית 4 מגירות קבועה`,lr:1})),
+ ...['שולחן ישיבות 300/120 ס"מ כולל ארונות תקשורת תחתונים',
+ 'שולחן המתנה בקוטר 40 ס"מ',
+ 'ארון 4 דלתות 80/210/40 ס"מ',
+ 'ארון 2 דלתות עץ 80/210/40 ס"מ',
+ 'ארון 2 דלתות זכוכית 80/210/40 ס"מ',
+ 'ארון 3 דלתות 120/91/40 ס"מ',
+ 'ארון 2 דלתות 80/91/40 ס"מ',
+ 'ארון דלת אחת 40/91/40 ס"מ',
+ 'ארון 2 לוקרים 50/210/50 ס"מ',
+ 'ארון 3 לוקרים 50/210/50 ס"מ',
+ 'דוכן נאומים (פודיום)',
+ 'ארונית 4 מגירות ניידת'].map(n=>({n}))
+];
+const EXTRA='נוסף: ';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let dirty=false,busy=false,loaded=false,seq=0,again=false,timer=0,lastSaved=0,saveErr=false;
+const empty=()=>({v:3,contact:'',phone:'',notes:'',items:{},customs:[],status:'draft'});
+let S=empty();
+
+// קריאות לשרת בלי עוגיות, כך שהחשבונות המחוברים בדפדפן לא משפיעים
+async function apiLoad(){const r=await fetch(API+'?api=load&s='+encodeURIComponent(SKEY),{credentials:'omit',cache:'no-store'});const j=await r.json();if(!j.ok&&j.error!=='bad-link')throw new Error(j.error);return j;}
+async function apiSave(json,rows){const r=await fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify({s:SKEY,json,rows})});const j=await r.json();if(!j.ok)throw new Error(j.error);return j.t;}
+
+function it(i){const k='i'+i;if(!S.items[k]||typeof S.items[k]!=='object')S.items[k]={qty:0,r:0,l:0,note:''};return S.items[k];}
+const tot=i=>{const v=it(i);return CAT[i].lr?(v.r||0)+(v.l||0):(v.qty||0);};
+const hasAny=()=>CAT.some((_,i)=>tot(i)>0)||S.customs.some(c=>c.qty>0);
+const customMissing=c=>{const m=[];if(!String(c.name||'').trim())m.push('שם הפריט');if(!(c.qty>0))m.push('כמות');return m;};
+
+function stepper(i,f,label,aria){
+ const v=it(i),da=`data-i="${i}" data-f="${f}"`;
+ return `<div class="ih"${label?' style="margin-top:10px"':''}>${label?`<span class="ln">${label}</span>`:''}<div class="qty"><button type="button" ${da} data-step="-1" aria-label="פחות ${esc(aria)}">−</button><input id="i${i}-${f}" inputmode="numeric" aria-label="כמות ${esc(aria)}" ${da} value="${v[f]||0}"><button type="button" ${da} data-step="1" aria-label="יותר ${esc(aria)}">+</button></div></div>`;
+}
+function itemHTML(c,i){
+ const v=it(i),on=tot(i)>0;
+ const q=c.lr?`<span class="ihelp">כמה שולחנות עם פינה לימין וכמה עם פינה לשמאל (כשיושבים מול השולחן)?</span>`:'';
+ const steps=c.lr?stepper(i,'r','פינה לימין',c.n+' פינה לימין')+stepper(i,'l','פינה לשמאל',c.n+' פינה לשמאל'):'';
+ return `<div class="item ${on?'on':''}" id="it-${i}">
+ <div class="ih"><span class="nm"><span class="num">${i+1}</span>${esc(c.n)}${q}</span>${c.lr?(on?`<span class="tot">סה"כ ${tot(i)}</span>`:''):stepper(i,'qty','',c.n)}</div>
+ ${steps}
+ ${on?`<div class="det"><div><label for="i${i}-note">הערה</label><input id="i${i}-note" data-i="${i}" data-f="note" value="${esc(v.note)}"></div></div>`:''}
+ </div>`;
+}
+function customHTML(c,i){
+ const m=customMissing(c);
+ return `<div class="item on ${m.length?'miss':''}"><div class="grid">
+ <div><label for="cu${i}-name">שם הפריט ומידות</label><input id="cu${i}-name" data-ci="${i}" data-f="name" value="${esc(c.name)}"></div>
+ <div><label for="cu${i}-qty">כמות</label><input id="cu${i}-qty" inputmode="numeric" data-ci="${i}" data-f="qty" value="${esc(c.qty||'')}"></div>
+ <div><label for="cu${i}-note">הערה</label><input id="cu${i}-note" data-ci="${i}" data-f="note" value="${esc(c.note)}"></div>
+ </div><div class="ih" style="margin-top:8px">${m.length?`<span class="miss-tag">חסר: ${esc(m.join(' · '))}</span>`:''}<span style="flex:1"></span><button class="btn sec" type="button" data-del="${i}">הסרה</button></div></div>`;
+}
+function renderItem(i,focusId){const el=$('it-'+i);const a=focusId||document.activeElement?.id;el.outerHTML=itemHTML(CAT[i],i);if(a&&$(a))$(a).focus();}
+function renderCustoms(){$('customs').innerHTML=S.customs.map(customHTML).join('');}
+function renderAll(){
+ $('items').innerHTML=CAT.map(itemHTML).join('');
+ renderCustoms();
+ $('contact').value=S.contact;$('phone').value=S.phone;$('notes').value=S.notes;
+ updateBar();
+}
+function problems(){
+ const p=[];
+ if(!S.contact.trim())p.push('איש קשר');
+ if(!S.phone.trim())p.push('טלפון');
+ S.customs.forEach(c=>{const m=customMissing(c);if(m.length)p.push(`${c.name||'פריט נוסף'}: ${m.join(', ')}`);});
+ if(!hasAny())p.push('לפחות פריט אחד');
+ return p;
+}
+function updateBar(){
+ const p=problems();
+ const total=3+S.customs.length;
+ $('meter').style.width=Math.max(0,Math.round((1-p.length/total)*100))+'%';
+ let sv,cls='';
+ if(!loaded)sv='טוען את מה שכבר מילאתם…';
+ else if(saveErr)sv='השמירה נכשלה, מנסה שוב… (עותק שמור גם בדפדפן)',cls='saveerr';
+ else if(busy||dirty)sv='שומר…';
+ else if(lastSaved)sv='✓ נשמר '+new Date(lastSaved).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}),cls='saved';
+ else sv='כל שינוי נשמר אוטומטית';
+ const n=CAT.reduce((s,_,i)=>s+tot(i),0)+S.customs.reduce((s,c)=>s+(c.qty||0),0);
+ const st=$('status');st.className=cls;
+ st.textContent=sv+(n?` · ${n} פריטים`:'')+(p.length?` · חסר: ${p.slice(0,2).join(' · ')}${p.length>2?` ועוד ${p.length-2}`:''}`:(S.status==='submitted'?' · הדרישה נשלחה':' · הכול מלא, אפשר לשלוח'));
+ $('submit').disabled=!loaded;
+ $('submit').textContent=S.status==='submitted'?'שליחת עדכון':'שליחת הדרישה';
+ $('save').disabled=!loaded||busy||!dirty;
+}
+const LS='furniture-req-v3:'+(SKEY||'none');
+function backup(){try{localStorage.setItem(LS,JSON.stringify({S,at:Date.now()}));}catch(e){}}
+function readBackup(){try{return JSON.parse(localStorage.getItem(LS)||'null');}catch(e){return null;}}
+function touch(){dirty=true;seq++;backup();updateBar();clearTimeout(timer);timer=setTimeout(save,1500);}
+
+function detailRows(){
+ const rows=[];
+ CAT.forEach((c,i)=>{const v=it(i);
+  if(c.lr){if(v.r>0)rows.push([c.n+SIDES[0],v.r,v.note||'']);if(v.l>0)rows.push([c.n+SIDES[1],v.l,v.note||'']);}
+  else if(v.qty>0)rows.push([c.n,v.qty,v.note||'']);});
+ S.customs.forEach(c=>{if(c.name||c.qty)rows.push([EXTRA+(c.name||'פריט נוסף'),c.qty||0,c.note||'']);});
+ return rows;
+}
+function record(){
+ const items={};CAT.forEach((_,i)=>{const v=it(i);if(tot(i)>0||v.note)items['i'+i]=v;});
+ return {v:3,contact:S.contact.trim(),phone:S.phone.trim(),notes:S.notes,items,customs:S.customs,status:S.status,submittedAt:S.submittedAt||0,updatedAt:Date.now()};
+}
+async function save(){
+ if(!loaded||!FIX)return;
+ if(busy){again=true;return;}
+ busy=true;again=false;const mine=seq;updateBar();
+ try{lastSaved=await apiSave(JSON.stringify(record()),detailRows());saveErr=false;if(seq===mine)dirty=false;}
+ catch(e){saveErr=true;clearTimeout(timer);timer=setTimeout(save,5000);}
+ busy=false;updateBar();if(again)save();
+}
+window.addEventListener('beforeunload',e=>{if(dirty){save();e.preventDefault();e.returnValue='';}});
+
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='contact'||t.id==='phone'||t.id==='notes'){S[t.id]=t.value;t.style.borderColor='';return touch();}
+ if(t.dataset.ci!=null){const c=S.customs[+t.dataset.ci];c[t.dataset.f]=t.dataset.f==='qty'?(parseInt(t.value)||0):t.value;
+  const box=t.closest('.item');const m=customMissing(c);box.classList.toggle('miss',m.length>0);
+  const tg=box.querySelector('.miss-tag');const txt=m.length?`חסר: ${m.join(' · ')}`:'';
+  if(tg){if(txt)tg.textContent=txt;else tg.remove();}
+  else if(txt){const s=document.createElement('span');s.className='miss-tag';s.textContent=txt;box.querySelector('.ih').prepend(s);}
+  return touch();}
+ if(t.dataset.i==null)return;const i=+t.dataset.i,v=it(i),f=t.dataset.f;
+ if(f==='qty'||f==='r'||f==='l'){const was=tot(i)>0;v[f]=Math.max(0,parseInt(t.value)||0);if(was!==(tot(i)>0)||CAT[i].lr)renderItem(i);return touch();}
+ v[f]=t.value;touch();
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.step&&b.dataset.i!=null){const i=+b.dataset.i,f=b.dataset.f,v=it(i);v[f]=Math.max(0,(v[f]||0)+(+b.dataset.step));renderItem(i,`i${i}-${f}`);
+  const nb=document.querySelector(`#it-${i} [data-f="${f}"][data-step="${b.dataset.step}"]`);if(nb)nb.focus();touch();}
+ else if(b.dataset.del!=null){S.customs.splice(+b.dataset.del,1);renderCustoms();touch();}
+});
+$('addCustom').onclick=()=>{S.customs.push({name:'',qty:1,note:''});renderCustoms();$('cu'+(S.customs.length-1)+'-name').focus();touch();};
+
+async function submit(){
+ const p=problems();
+ if(p.length){
+  const d=document.createElement('div');d.className='banner err';
+  d.innerHTML='<b>לפני השליחה צריך להשלים:</b><ul style="margin:6px 0 0"></ul>';
+  p.forEach(x=>{const li=document.createElement('li');li.textContent=x;d.querySelector('ul').append(li);});
+  $('msg').replaceChildren(d);d.scrollIntoView({behavior:'smooth',block:'center'});
+  document.querySelectorAll('#contact,#phone').forEach(e=>e.style.borderColor=e.value.trim()?'':'var(--coral)');
+  return;
+ }
+ S.status='submitted';S.submittedAt=Date.now();dirty=true;seq++;backup();clearTimeout(timer);
+ await save();
+ if(!saveErr&&!dirty)msg('done','הדרישה נשלחה ונשמרה. אפשר לחזור לקישור הזה ולעדכן אותה בכל זמן.');
+ else msg('err','השליחה עדיין לא נשמרה. בדקו את החיבור לאינטרנט, והמערכת תנסה שוב לבד. אל תסגרו את הדף.');
+}
+function msg(kind,text){const d=document.createElement('div');d.className='banner '+kind;d.textContent=text;$('msg').replaceChildren(d);}
+$('save').onclick=()=>{clearTimeout(timer);save();};
+$('submit').onclick=submit;
+
+// רשומה מגרסה קודמת של הטופס (בלי v:3) – לוקחים רק את פרטי הקשר וההערות
+function fromRec(r){const s=empty();s.contact=r.contact||'';s.phone=r.phone||'';s.notes=r.notes||'';s.status=r.status||'draft';s.submittedAt=r.submittedAt||0;
+ if(r.v===3){s.items=JSON.parse(JSON.stringify(r.items||{}));s.customs=JSON.parse(JSON.stringify(r.customs||[]));}return s;}
+async function load(){
+ const tm=setTimeout(()=>{if(!loaded)msg('err','הטעינה איטית. מה שתמלאו נשמר בינתיים בדפדפן.');},12000);
+ try{
+  const res=await apiLoad();clearTimeout(tm);
+  if(!res.ok){showBad();return;}
+  if(!FIX){FIX=res.station;$('h1').textContent='דרישות ריהוט – '+(/^ימ/.test(FIX.name)?'':'תחנת ')+FIX.name;document.title='דרישות ריהוט – '+FIX.name;}
+  const json=res.data;
+  const mine=json?JSON.parse(json):null;
+  const bk=readBackup();
+  if(dirty){}
+  else if(bk&&(!mine||(bk.at>(mine.updatedAt||0)+2000))){S=fromRec(bk.S);renderAll();dirty=true;}
+  else if(mine){S=fromRec(mine);renderAll();lastSaved=mine.updatedAt||0;}
+  loaded=true;$('msg').replaceChildren();
+  if(S.status==='submitted')msg('done','הדרישה שלכם כבר נשלחה. אפשר לעדכן אותה וללחוץ "שליחת עדכון".');
+  updateBar();if(dirty)save();
+ }catch(e){clearTimeout(tm);
+  const d=document.createElement('div');d.className='banner err';d.textContent='לא הצלחנו לטעון את הנתונים. מה שתמלאו נשמר בינתיים בדפדפן. ';
+  const b=document.createElement('button');b.className='btn sec';b.textContent='לנסות שוב';b.onclick=load;d.append(b);$('msg').replaceChildren(d);updateBar();}
+}
+
+function showBad(){$('bad').classList.remove('hidden');$('v-form').classList.add('hidden');$('bar').classList.add('hidden');}
+if(!SKEY)showBad();
+else{
+ const bk=readBackup();if(bk?.S)S=fromRec(bk.S);
+ renderAll();load();
+}
+}
+</script>
+</body>
+</html>
